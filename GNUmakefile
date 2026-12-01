@@ -91,8 +91,6 @@ ifneq ($(BUILD_GOALS),)
     override TCH_MIN_GCC := 4.8
     override TCH_MIN_CLANG := 6
     override TCH_MIN_LLD := 7
-    override TCH_MIN_GNU_OBJCOPY := 2.18
-    override TCH_MIN_LLVM_OBJCOPY := 8
     override TCH_SELECTORS := TOOLCHAIN TOOLCHAIN_PREFIX
     override TCH_TOOLS := OBJCOPY
     override TCH_CROSS_HINT := use TOOLCHAIN=llvm or a cross compiler for x86_64 with TOOLCHAIN_PREFIX

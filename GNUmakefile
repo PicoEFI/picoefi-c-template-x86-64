@@ -232,6 +232,10 @@ bin/$(OUTPUT): GNUmakefile obj/CC obj/CFLAGS obj/LDFLAGS obj/OBJ picoefi/src/x86
 # runtime that LTO does not account for, so never build those with LTO.
 obj/src/memory.c.o obj/freestanding-lgrt/src/freestanding-lgrt.c.o: override CFLAGS += -fno-lto
 
+# PicoEFI's relocator, which entry.S calls before anything is relocated, is
+# never built with LTO either, so that no other code is mixed into it.
+obj/picoefi/src/x86_64/reloc.c.o: override CFLAGS += -fno-lto
+
 # Compilation rules for *.c files.
 obj/%.c.o: %.c GNUmakefile obj/CC obj/CFLAGS obj/CPPFLAGS
 	mkdir -p "$(dir $@)"

@@ -16,9 +16,6 @@ override OUTPUT := efi-template
 # Install prefix; /usr/local is a good, standard default pick.
 PREFIX := /usr/local
 
-# User controllable staging directory to install under. We set none by default.
-DESTDIR :=
-
 # Default user QEMU flags. These are appended to the QEMU command calls.
 QEMUFLAGS := -m 2G
 QEMU_MACHINE := -M q35

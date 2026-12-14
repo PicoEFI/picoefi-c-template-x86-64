@@ -277,10 +277,10 @@ run: all edk2-ovmf-bins
 		$(QEMU_UEFI_FW)
 	rm -rf boot
 
-# Remove object files and the final executable.
+# Remove object files, the final executable, and what an interrupted run left.
 .PHONY: clean
 clean:
-	rm -rf bin obj
+	rm -rf bin obj boot
 
 # Remove everything built and generated including downloaded dependencies.
 .PHONY: distclean

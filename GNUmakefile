@@ -82,7 +82,7 @@ override GOALS := $(if $(filter default,$(origin MAKECMDGOALS)),$(MAKECMDGOALS),
 override BUILD_GOALS := $(filter-out clean distclean uninstall,$(GOALS))
 
 # Ensure the dependencies have been obtained, and set up the toolchain
-# helper, which makes Clang target the architecture.
+# helper, which makes Clang target the architecture and link with LLD.
 ifneq ($(BUILD_GOALS),)
     ifeq ($(wildcard .deps-obtained),)
         $(error Please run the ./get-deps script first)
@@ -91,6 +91,8 @@ ifneq ($(BUILD_GOALS),)
     override TCH_TARGET_MACRO := __x86_64__
     override TCH_TARGET_FLAGS := -m64
     override TCH_CLANG_TARGET := x86_64-unknown-none-elf
+    override TCH_CLANG_LD := lld
+    override TCH_FORMAT := ELF
     # The oldest versions that the build and its dependencies work with.
     override TCH_MIN_GCC := 4.8
     override TCH_MIN_CLANG := 6
@@ -193,7 +195,9 @@ ifneq ($(BUILD_GOALS),)
     override LDFLAGS += \
         $(call TCH_DRIVER_LINKS_WITH,$(RELR_LDFLAGS))
 
-    # Check that the linker links correctly, now that the flags are final.
+    # Check that the linker links correctly, now that the flags are final,
+    # and follows linker scripts, as the build links with its own.
+    override TCH_LINKER_SCRIPT := 1
     include gmake-toolchain-helper/link.mk
 endif
 

@@ -67,7 +67,8 @@ CFLAGS := -g -O2 -pipe
 # User controllable C preprocessor flags. We set none by default.
 CPPFLAGS :=
 
-# User controllable nasm flags.
+# User controllable nasm command and flags.
+NASM := nasm
 NASMFLAGS := -g
 
 # User controllable linker flags. We set none by default.
@@ -97,7 +98,7 @@ ifneq ($(BUILD_GOALS),)
     override TCH_MIN_GCC := 4.8
     override TCH_MIN_CLANG := 6
     override TCH_MIN_DRIVER_LD_LLD := 6
-    override TCH_TOOLS := OBJCOPY
+    override TCH_TOOLS := OBJCOPY NASM
     override TCH_CROSS_HINT := use TOOLCHAIN=llvm or a cross compiler for x86_64 with TOOLCHAIN_PREFIX
     include gmake-toolchain-helper/init.mk
 endif
@@ -184,16 +185,9 @@ ifneq ($(BUILD_GOALS),)
         $(call TCH_DRIVER_HAS_LINK_FLAG,-pie)
 
     # Pack relative relocations where the linker can and objcopy takes them, as
-    # RELR tables take a fraction of the room. LLD before 15 only knows
-    # --pack-dyn-relocs.
-    override RELR_LDFLAGS := $(call TCH_LINKER_HAS_Z_FLAG,pack-relative-relocs)
-    ifeq ($(RELR_LDFLAGS),)
-        ifneq ($(call TCH_LINKER_HAS_FLAG,--pack-dyn-relocs),)
-            override RELR_LDFLAGS := -Wl,--pack-dyn-relocs=relr
-        endif
-    endif
+    # RELR tables take a fraction of the room.
     override LDFLAGS += \
-        $(call TCH_DRIVER_LINKS_WITH,$(RELR_LDFLAGS))
+        $(call TCH_PACK_RELATIVE_RELOCS)
 
     # Check that the linker links correctly, now that the flags are final,
     # and follows linker scripts, as the build links with its own.
@@ -219,7 +213,7 @@ all: bin/$(OUTPUT).efi
 
 # Each kind of file depends on records of the variables it is built with,
 # named after them, which the toolchain helper remakes when they change.
-override TCH_RECORDS := $(addprefix obj/,CC OBJCOPY CFLAGS CPPFLAGS LDFLAGS NASMFLAGS OBJ)
+override TCH_RECORDS := $(addprefix obj/,CC OBJCOPY CFLAGS CPPFLAGS LDFLAGS NASM NASMFLAGS OBJ)
 ifneq ($(BUILD_GOALS),)
     include gmake-toolchain-helper/records.mk
 endif
@@ -253,9 +247,9 @@ obj/%.S.o: %.S GNUmakefile obj/CC obj/CFLAGS obj/CPPFLAGS
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
 # Compilation rules for *.asm (nasm) files.
-obj/%.asm.o: %.asm GNUmakefile obj/NASMFLAGS
+obj/%.asm.o: %.asm GNUmakefile obj/NASM obj/NASMFLAGS
 	mkdir -p "$(dir $@)"
-	nasm $(NASMFLAGS) -MD $(@:.o=.d) -MP $< -o $@
+	$(NASM) $(NASMFLAGS) -MD $(@:.o=.d) -MP $< -o $@
 
 # Rules to download the UEFI firmware for testing.
 .INTERMEDIATE: edk2-ovmf-bins.tar.gz
